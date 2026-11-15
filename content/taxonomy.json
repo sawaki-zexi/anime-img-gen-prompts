@@ -79,6 +79,17 @@
         "cotton doll",
         "20cm"
       ]
+    },
+    {
+      "id": "angular-sketch",
+      "label": "锐角涂鸦",
+      "aliases": [
+        "angular sketch",
+        "锐角",
+        "棱角",
+        "4等身",
+        "四等身"
+      ]
     }
   ],
   "models": [

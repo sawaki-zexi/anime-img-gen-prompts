@@ -14,7 +14,7 @@ import { compositionCatalog } from './fixtures/catalog-data.ts';
 
 const visibleIds = `Array.from(document.querySelectorAll('#prompt-grid [data-prompt-id]'), item => item.dataset.promptId)`;
 
-test('real production gallery copies three full prompts and one tag prompt, preserves images and shows compact user-declared GPT information', { timeout: 120000 }, async t => {
+test('real production gallery copies every supplied full or tag prompt, preserves images and shows compact user-declared GPT information', { timeout: 120000 }, async t => {
   const resources = browserTestResources(t), files = await resources.fixture();
   const server = await resources.serve(path.join(projectRoot, 'dist'));
   const browser = await resources.browser(path.join(files.directory, 'chrome'));
@@ -47,7 +47,7 @@ test('real production gallery copies three full prompts and one tag prompt, pres
   await browser.tabTo('.theme-toggle'); await browser.key('Enter');
   await browser.wait(`document.documentElement.dataset.theme === 'anime-light'`);
   for (const prompt of productionCatalog.prompts) {
-    const format = prompt.id === 'chibi-catgirl-sticker' ? 'tags' : 'text';
+    const format = prompt.body_format ?? 'text';
     const copyLabel = format === 'tags' ? '复制标签' : '复制完整提示词';
     await browser.navigate(server.origin, `${visibleIds}.length === ${productionCatalog.prompts.length}`);
     const selector = `[data-prompt-id="${prompt.id}"]`;
@@ -100,7 +100,16 @@ test('real production gallery copies three full prompts and one tag prompt, pres
   await browser.wait(`document.activeElement.matches('[data-prompt-id=chibi-catgirl-sticker] .card-copy-fallback textarea')`);
   assert.equal(await browser.evaluate('document.activeElement.value'), catgirl.template);
   assert.equal(await browser.evaluate('document.activeElement.selectionEnd - document.activeElement.selectionStart'), catgirl.template.length);
-  await browser.navigate(`${server.origin}/?q=GPT&model=GPT`, `${visibleIds}.length === 4 && document.querySelector('#applied-filters').textContent.includes('gpt')`);
+  const angular = productionCatalog.prompts.find(prompt => prompt.id === 'angular-four-head-chibi-sketch')!;
+  await browser.navigate(`${server.origin}/?q=${encodeURIComponent('锐角')}`, `${visibleIds}.length === 1 && ${visibleIds}[0] === 'angular-four-head-chibi-sketch'`);
+  await browser.tabTo('.card-art-link'); await browser.key('Enter');
+  await browser.wait(`document.querySelector('#original-prompt')?.value.startsWith('将附图中的角色转换')`);
+  await browser.evaluate(`Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('denied'); } } })`);
+  await browser.tabTo('#copy-original'); await browser.key('Enter');
+  await browser.wait(`document.activeElement.id === 'original-prompt'`);
+  assert.equal(await browser.evaluate('document.activeElement.value'), angular.template);
+  assert.equal(await browser.evaluate('document.activeElement.selectionEnd - document.activeElement.selectionStart'), angular.template.length);
+  await browser.navigate(`${server.origin}/?q=GPT&model=GPT`, `${visibleIds}.length === ${productionCatalog.prompts.length} && document.querySelector('#applied-filters').textContent.includes('gpt')`);
   assert.deepEqual(await browser.evaluate(visibleIds), productionCatalog.prompts.map(prompt => prompt.id));
   assert.equal(await browser.evaluate(`[...document.querySelectorAll('.model-note')].every(note => note.textContent.includes('作者声明'))`), true);
   await browser.navigate(`${server.origin}/?model=GPT&verified=1`, `!document.querySelector('#empty-state').hidden`);
@@ -114,7 +123,7 @@ test('real production gallery copies three full prompts and one tag prompt, pres
   for (const prompt of productionCatalog.prompts) {
     await browser.navigate(`${server.origin}/prompts/${prompt.id}/`, `document.querySelector('.detail-art img')?.naturalWidth > 0`);
     assert.equal(await browser.evaluate(`(() => { const image = document.querySelector('.detail-art img'); return getComputedStyle(image).objectFit === 'contain' && Math.abs(image.getBoundingClientRect().width / image.getBoundingClientRect().height - image.naturalWidth / image.naturalHeight) < 0.01 && document.documentElement.scrollWidth <= innerWidth + 1; })()`), true);
-    if (['cotton-doll-20cm-character-redraw', 'chibi-catgirl-sticker'].includes(prompt.id)) {
+    if (['angular-four-head-chibi-sketch', 'cotton-doll-20cm-character-redraw', 'chibi-catgirl-sticker'].includes(prompt.id)) {
       await browser.click('.source-card > summary');
       await screenshot(`detail-1280-${prompt.id}`);
     }

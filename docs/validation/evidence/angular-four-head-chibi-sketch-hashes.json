@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "angular-four-head-chibi-sketch",
+      "prompt_sha256": "06010c29159a3f855afd801fc8283c6136c5cdba5cda1791ca43a6875f1d4a4e",
+      "source_text_sha256": "4ee0f37add89404e35c1c2e3a864af0f94489b670cdd721d0cf86c76837cd8ca",
+      "text_handling": "Preserved all user text and line-ending backslashes; removed only the final input line break, matching the existing content build convention.",
+      "preserved_line_ending_backslashes": 17,
+      "source_png_sha256": "eff1df518ec509206f950eb6cc0e7ed4419c7b3798b3e7d0ed1e83a8985f517a",
+      "image_webp_sha256": "2b2bb936c9f2d0869dfb7b4614810e7ff25891e3d6b8859351da07e3db198f3f",
+      "thumbnail_sha256": "0f5f44aef89bf98b2d6d4e5a862845bb87d34949df47d054333358fb6e910e04",
+      "width": 1024,
+      "height": 1536,
+      "thumbnail_width": 320,
+      "thumbnail_height": 480,
+      "decoded_rgba_sha256": "b0d6c5f50e806da04223a5445b081897ced0426db67119364a2a2b3e38f70f66",
+      "decoded_pixels_equal": true,
+      "source_png_unchanged": true,
+      "generation_date": null,
+      "generator": "GPT",
+      "input_mode": "reference-image",
+      "model": null,
+      "evidence": "user-declared; not independently reproduced"
+    }
+  ]
+}
